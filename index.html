@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CodeAlpha Music Player</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #1e1e2f;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      text-align: center;
+      padding: 30px;
+      background-color: #2c3e50;
+      width: 100%;
+    }
+
+    .player-container {
+      background-color: #2d2d3a;
+      padding: 30px;
+      border-radius: 15px;
+      max-width: 400px;
+      width: 90%;
+      margin-top: 30px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    .song-info {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+    }
+
+    .controls button {
+      font-size: 1.5rem;
+      background: #3498db;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 50%;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .controls button:hover {
+      background: #2980b9;
+    }
+
+    .progress-container,
+    .volume-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      margin: 0 10px;
+    }
+
+    #pause {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎵 CodeAlpha Music Player</h1>
+    <p>Play your favorite tracks with style</p>
+  </header>
+
+  <main class="player-container">
+    <div class="song-info">
+      <h2 id="title">Song Title</h2>
+      <p id="artist">Artist Name</p>
+    </div>
+
+    <audio id="audio" preload="auto"></audio>
+
+    <div class="controls">
+      <button id="prev">⏮</button>
+      <button id="play">▶</button>
+      <button id="pause">⏸</button>
+      <button id="next">⏭</button>
+    </div>
+
+    <div class="progress-container">
+      <input type="range" id="progress" value="0" />
+      <span id="current-time">0:00</span> / <span id="duration">0:00</span>
+    </div>
+
+    <div class="volume-container">
+      <label for="volume">🔊 Volume</label>
+      <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5" />
+    </div>
+  </main>
+
+  <script>
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('play');
+    const pauseBtn = document.getElementById('pause');
+    const nextBtn = document.getElementById('next');
+    const prevBtn = document.getElementById('prev');
+    const progress = document.getElementById('progress');
+    const currentTimeEl = document.getElementById('current-time');
+    const durationEl = document.getElementById('duration');
+    const volumeSlider = document.getElementById('volume');
+    const title = document.getElementById('title');
+    const artist = document.getElementById('artist');
+
+    const songs = [
+      {
+        title: "Madhura Menakshi",
+        artist: "Mani Sharma",
+        src: "assets/songs/audio.mp3"
+      },
+      {
+        title: "Jai Hanuman",
+        artist: "Tulasi Das",
+        src: "assets/songs/audio2.mp3"
+      }
+    ];
+
+    let currentSong = 0;
+
+    function loadSong(index) {
+      const song = songs[index];
+      title.textContent = song.title;
+      artist.textContent = song.artist;
+      audio.src = song.src;
+    }
+
+    function playSong() {
+      audio.play();
+      playBtn.style.display = "none";
+      pauseBtn.style.display = "inline-block";
+    }
+
+    function pauseSong() {
+      audio.pause();
+      playBtn.style.display = "inline-block";
+      pauseBtn.style.display = "none";
+    }
+
+    function nextSong() {
+      currentSong = (currentSong + 1) % songs.length;
+      loadSong(currentSong);
+      playSong();
+    }
+
+    function prevSong() {
+      currentSong = (currentSong - 1 + songs.length) % songs.length;
+      loadSong(currentSong);
+      playSong();
+    }
+
+    function updateProgress() {
+      if (!isNaN(audio.duration)) {
+        progress.value = (audio.currentTime / audio.duration) * 100;
+        currentTimeEl.textContent = formatTime(audio.currentTime);
+        durationEl.textContent = formatTime(audio.duration);
+      }
+    }
+
+    function setProgress() {
+      audio.currentTime = (progress.value / 100) * audio.duration;
+    }
+
+    function formatTime(time) {
+      const minutes = Math.floor(time / 60);
+      const seconds = Math.floor(time % 60);
+      return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+    }
+
+    function setVolume() {
+      audio.volume = volumeSlider.value;
+    }
+
+    playBtn.addEventListener('click', playSong);
+    pauseBtn.addEventListener('click', pauseSong);
+    nextBtn.addEventListener('click', nextSong);
+    prevBtn.addEventListener('click', prevSong);
+    progress.addEventListener('input', setProgress);
+    volumeSlider.addEventListener('input', setVolume);
+    audio.addEventListener('timeupdate', updateProgress);
+    audio.addEventListener('ended', nextSong);
+
+    // Initialize
+    loadSong(currentSong);
+    audio.volume = volumeSlider.value;
+  </script>
+</body>
+</html>
